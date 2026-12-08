@@ -5,6 +5,8 @@ import { describe, it, expect, beforeEach, beforeAll, afterEach, inject, vi } fr
 import { db } from '~stzUser/lib/database'
 import { getWalletStatusInternal, grantCreditsInternal, claimWelcomeGrantInternal, chargeEvent } from '~stzUser/lib/wallet.logic'
 import { removeCreditsInternal } from '~stzUser/lib/admin-credit.logic'
+import { NOT_ENOUGH_CREDITS, refuseBelowPrice } from '~stzUser/lib/server-call-charge'
+import { clientEnv } from '~stzUser/lib/env'
 import { auth } from '~stzUser/lib/auth'
 import { ensureAdditionalTables } from '~stzUser/lib/migrations'
 import { testConstants } from '~stzUser/test/constants'
@@ -45,6 +47,17 @@ describe.skipIf(inject('dbLocked')).sequential('Wallet Ledger Integration', () =
     const charge = await chargeEvent(testUserId, 'Game saved', 1, { refuseBelowPrice: true })
 
     expect(charge).toMatchObject({ refused: false, taken: 1, credits: 99 })
+  })
+
+  // So too a refusal before the work, whether the middleware raises it or a handler does.
+  it('judges a refusal before the work with today\'s grant, when it is the first thing the user does', async () => {
+    const stored = await db.selectFrom('user').select('credits').where('id', '=', testUserId).executeTakeFirstOrThrow()
+    expect(Number(stored.credits)).toBe(0)
+    const daily = clientEnv.DAILY_GRANT_CREDITS
+
+    await expect(refuseBelowPrice(testUserId, daily + 1))
+      .rejects.toThrow(`${NOT_ENOUGH_CREDITS}: this costs ${daily + 1} and you have ${daily}.`)
+    await expect(refuseBelowPrice(testUserId, daily)).resolves.toBeUndefined()
   })
 
   // What an event costs, taken from whatever is left. The middleware charges through this, so

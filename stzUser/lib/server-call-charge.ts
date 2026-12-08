@@ -159,7 +159,7 @@ export function createServerCallCharge(table: ServerFnPriceTable) {
       const user = await getOptionalSessionUser()
       if (!user) return next({ context: { charge }, sendContext: sends(undefined) })
 
-      if (price.refusedBelowPrice) await refuseBelowPrice(user.id, price)
+      if (price.refusedBelowPrice) await refuseBelowPrice(user.id, price.price)
 
       // Charged on the way out, so work that throws is never paid for. The balance still rides
       // home, because a middleware's own return value is what the server hands back — so the
@@ -176,13 +176,25 @@ export function createServerCallCharge(table: ServerFnPriceTable) {
  * Refuses a refusable event, before its work, when the user's balance is below its price. Takes nothing.
  * The wallet's read applies her daily grant first, as a charge does, so the first call of her day
  * is judged with that day's credits.
+ *
+ * The middleware calls it for a call the table marks `refusedBelowPrice`. It is exported for a call
+ * that knows whether, or at what price, it is refusable only once its handler has read its input —
+ * the coach's comment on a mistake, refused below 21 only when the user typed nothing. Call it in
+ * the handler, before the work, with the signed-in user's id:
+ *
+ *   const { refuseBelowPrice } = await import('~stzUser/lib/server-call-charge')
+ *   await refuseBelowPrice(userId, 21)
+ *
+ * Its wallet is imported only when it runs, so this module stays safe in the browser, and an import
+ * at the top of a server-function file works as well. It only refuses: the charge is still the
+ * middleware's, at checkout, so a price checked here that is not the table's wants `setPrice` too.
  */
-async function refuseBelowPrice(userId: string, price: ServerFnPrice) {
+export async function refuseBelowPrice(userId: string, price: number) {
   const { getWalletStatusInternal } = await import('./wallet.logic')
   const { credits } = await getWalletStatusInternal(userId)
-  if (credits < price.price) {
+  if (credits < price) {
     throw new Error(
-      `${NOT_ENOUGH_CREDITS}: this costs ${price.price} and you have ${Math.max(credits, 0)}. Buy more on the Credits page.`,
+      `${NOT_ENOUGH_CREDITS}: this costs ${price} and you have ${Math.max(credits, 0)}. Buy more on the Credits page.`,
     )
   }
 }

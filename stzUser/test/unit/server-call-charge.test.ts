@@ -18,6 +18,7 @@ import {
   NOT_ENOUGH_CREDITS,
   chargeOf,
   createServerCallCharge,
+  refuseBelowPrice,
   type ServerFnPriceTable,
 } from '~stzUser/lib/server-call-charge'
 
@@ -122,6 +123,22 @@ describe('server call charge', () => {
     const { next, run } = runServerHalf('startRun')
     await expect(run).rejects.toThrow(new RegExp(`^${NOT_ENOUGH_CREDITS}: this costs 8 and you have 5`))
     expect(next).not.toHaveBeenCalled()
+    expect(chargeEvent).not.toHaveBeenCalled()
+  })
+
+  it('refuses from a handler, below the price it names, with the middleware\'s own words', async () => {
+    balance = 5
+    const fromMiddleware = await runServerHalf('startRun').run.catch((error: Error) => error.message)
+    const fromHandler = await refuseBelowPrice('user-1', 8).catch((error: Error) => error.message)
+    expect(fromHandler).toMatch(new RegExp(`^${NOT_ENOUGH_CREDITS}: this costs 8 and you have 5`))
+    expect(fromHandler).toBe(fromMiddleware)
+  })
+
+  // Its daily grant is proven against a real database in wallet.integration.test.ts.
+  it('lets a handler\'s call through at a price the user can pay, reading the wallet that grants her day, and takes nothing', async () => {
+    balance = 21
+    await expect(refuseBelowPrice('user-1', 21)).resolves.toBeUndefined()
+    expect(getWalletStatusInternal).toHaveBeenCalledWith('user-1')
     expect(chargeEvent).not.toHaveBeenCalled()
   })
 

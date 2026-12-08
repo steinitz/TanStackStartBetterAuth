@@ -2,7 +2,7 @@ type ButtonSpec = {
   label: string
   onClick?: () => void
   // 'submit' lets the default button submit a surrounding <form> (Enter also works).
-  // Defaults to 'button'. The alternative button is always a plain button.
+  // Defaults to 'button'. The alternative and middle buttons are always plain buttons.
   type?: 'button' | 'submit'
   disabled?: boolean
 }
@@ -15,29 +15,50 @@ type ButtonSpec = {
 // returnPressesDefault: inside a Dialog, the default button takes the focus when the
 // dialog opens, so Return presses it. Opt-in, because a form wants the focus in its
 // first field instead, where the user starts typing.
+//
+// middleButton: an optional third choice, drawn as the alternative is. It sits beside the
+// default, as Apple keeps the actions together on the right and the dismissal apart.
 export function AppleButtonGroup({
   defaultButton,
   alternativeButton,
+  middleButton,
   returnPressesDefault = false,
 }: {
   defaultButton: ButtonSpec
   alternativeButton: ButtonSpec
+  middleButton?: ButtonSpec
   returnPressesDefault?: boolean
 }) {
   return (
     <div style={{
       display: 'flex',
-      justifyContent: 'space-between',
+      // Three buttons are about 320px wide, more than a narrow phone has, so their row
+      // wraps, and a button alone on a later line keeps to the right. Two keep the one
+      // row they always had.
+      justifyContent: middleButton ? 'flex-end' : 'space-between',
+      flexWrap: middleButton ? 'wrap' : undefined,
       gap: '10px',
     }}>
       <button
         type="button"
         className="buttonSecondary"
+        // Takes the free space, holding the alternative left and the rest right.
+        style={{ marginRight: 'auto' }}
         onClick={alternativeButton.onClick}
         disabled={alternativeButton.disabled}
       >
         {alternativeButton.label}
       </button>
+      {middleButton && (
+        <button
+          type="button"
+          className="buttonSecondary"
+          onClick={middleButton.onClick}
+          disabled={middleButton.disabled}
+        >
+          {middleButton.label}
+        </button>
+      )}
       <button
         type={defaultButton.type ?? 'button'}
         data-autofocus={returnPressesDefault || undefined}

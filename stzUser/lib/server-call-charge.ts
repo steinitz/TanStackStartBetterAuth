@@ -13,7 +13,7 @@
  */
 import { createMiddleware } from '@tanstack/react-start'
 import { announceWalletBalance, type AnnouncedBalance } from './wallet-client'
-import { NOT_ENOUGH_CREDITS } from './wallet-contracts'
+import { MAX_RESOURCE_TYPE_LENGTH, NOT_ENOUGH_CREDITS } from './wallet-contracts'
 
 /** What one event costs, and where the charge finds it. */
 export type ServerFnPrice = {
@@ -72,9 +72,15 @@ const priceKey = (file: string, name: string) => `${file}#${name}`
  * work still to do, which a later call finishes and is charged for. The coach's comment is one,
  * when its rounds stop for the user's browser's engine. The door is unchanged: a refusable call is still
  * refused below its price before its work. The last of `setPrice` and `waive` wins.
+ *
+ * `setLabel` replaces the table's label, the ledger row's words, for this call. One server function
+ * can carry more than one event: the coach's in-depth comment on a mistake costs 21 and its answer
+ * to a question 3, and the user's history should say which she bought. It leaves the price, and a
+ * waiver, as they were. On a price marked one row a day, each label keeps its own row.
  */
 export type CallCharge = {
   setPrice: (credits: number) => void
+  setLabel: (label: string) => void
   waive: () => void
 }
 
@@ -85,9 +91,10 @@ export function chargeOf(context: unknown): CallCharge {
   return charge
 }
 
-/** A call's charge, the price it set, if it set one, and whether it waived its charge. */
+/** A call's charge, the price and label it set, if it set them, and whether it waived its charge. */
 function callCharge() {
   let set: number | undefined
+  let label: string | undefined
   let waived = false
   const charge: CallCharge = {
     setPrice: (credits) => {
@@ -98,12 +105,21 @@ function callCharge() {
       set = credits
       waived = false
     },
+    setLabel: (words) => {
+      // The wallet's own rule for a description, checked here for the same reason as a price.
+      if (words.trim().length === 0 || words.length > MAX_RESOURCE_TYPE_LENGTH) {
+        throw new Error(
+          `A call's label must be non-empty and no longer than ${MAX_RESOURCE_TYPE_LENGTH} characters, not ${JSON.stringify(words)}`,
+        )
+      }
+      label = words
+    },
     waive: () => {
       waived = true
       set = undefined
     },
   }
-  return { charge, priceSet: () => set, waived: () => waived }
+  return { charge, priceSet: () => set, labelSet: () => label, waived: () => waived }
 }
 
 /**
@@ -135,7 +151,7 @@ export function createServerCallCharge(table: ServerFnPriceTable) {
     .server(async ({ next, serverFnMeta }) => {
       // Every call gets a charge in its context, priced or not, so the context has one shape: the
       // framework's types refuse a middleware whose branches pass different ones.
-      const { charge, priceSet, waived } = callCharge()
+      const { charge, priceSet, labelSet, waived } = callCharge()
       const price = prices.get(priceKey(serverFnMeta.filename, serverFnMeta.name))
       if (!price) return next({ context: { charge }, sendContext: sends(undefined) })
 
@@ -150,7 +166,8 @@ export function createServerCallCharge(table: ServerFnPriceTable) {
       // charge writes into that object rather than building a new one.
       const result = await next({ context: { charge }, sendContext: sends(undefined) })
       if (waived()) return result
-      result.sendContext = { ...result.sendContext, balance: await takeCredits(user.id, price, priceSet() ?? price.price) }
+      const balance = await takeCredits(user.id, price, priceSet() ?? price.price, labelSet() ?? price.label)
+      result.sendContext = { ...result.sendContext, balance }
       return result
     })
 }
@@ -175,9 +192,9 @@ async function refuseBelowPrice(userId: string, price: ServerFnPrice) {
  * is done. A refusable event that comes up short is reported, so we learn how often it happens:
  * another call overlapped it on a low balance, or it set a price above what the user had left.
  */
-async function takeCredits(userId: string, price: ServerFnPrice, credits: number) {
+async function takeCredits(userId: string, price: ServerFnPrice, credits: number, label: string) {
   const { chargeEvent } = await import('./wallet.logic')
-  const charge = await chargeEvent(userId, price.label, credits, {
+  const charge = await chargeEvent(userId, label, credits, {
     refuseBelowPrice: false,
     oneRowPerDay: price.oneRowPerDay === true,
   })
@@ -187,7 +204,7 @@ async function takeCredits(userId: string, price: ServerFnPrice, credits: number
       level: 'warn',
       source: 'Server',
       message: 'charge.short',
-      context: { userId, label: price.label, price: credits, taken: charge.taken, credits: charge.credits },
+      context: { userId, label, price: credits, taken: charge.taken, credits: charge.credits },
     })
   }
 

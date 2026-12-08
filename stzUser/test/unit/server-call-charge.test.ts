@@ -13,6 +13,7 @@ import { getOptionalSessionUser } from '~stzUser/lib/server-auth'
 import { getWalletStatusInternal, chargeEvent } from '~stzUser/lib/wallet.logic'
 import { logWithThrottledNotification } from '~stzUser/lib/logToServer'
 import { WALLET_EVENTS } from '~stzUser/lib/wallet-client'
+import { MAX_RESOURCE_TYPE_LENGTH } from '~stzUser/lib/wallet-contracts'
 import {
   NOT_ENOUGH_CREDITS,
   chargeOf,
@@ -189,6 +190,42 @@ describe('server call charge', () => {
 
     vi.mocked(chargeEvent).mockClear()
     await runServerHalf('startRun', GAMES, (context) => { chargeOf(context).setPrice(11); chargeOf(context).waive() }).run
+    expect(chargeEvent).not.toHaveBeenCalled()
+  })
+
+  // The table's label is the default: the tests above charge with it.
+  it('writes the label a call sets on its ledger row in place of the table\'s, beside the price it sets', async () => {
+    await runServerHalf('startRun', GAMES, (context) => {
+      chargeOf(context).setLabel('Coach answered a question')
+      chargeOf(context).setPrice(3)
+    }).run
+    expect(chargeEvent).toHaveBeenCalledWith('user-1', 'Coach answered a question', 3, { refuseBelowPrice: false, oneRowPerDay: false })
+  })
+
+  it('names the label a call sets when its run comes up short', async () => {
+    charge = { refused: false, taken: 3, credits: 0 }
+    await runServerHalf('startRun', GAMES, (context) => chargeOf(context).setLabel('Mistake explained')).run
+    expect(logWithThrottledNotification).toHaveBeenCalledWith({
+      level: 'warn',
+      source: 'Server',
+      message: 'charge.short',
+      context: { userId: 'user-1', label: 'Mistake explained', price: 8, taken: 3, credits: 0 },
+    })
+  })
+
+  it('takes a label as long as the wallet allows', async () => {
+    const longest = 'x'.repeat(MAX_RESOURCE_TYPE_LENGTH)
+    await runServerHalf('startRun', GAMES, (context) => chargeOf(context).setLabel(longest)).run
+    expect(chargeEvent).toHaveBeenCalledWith('user-1', longest, 8, { refuseBelowPrice: false, oneRowPerDay: false })
+  })
+
+  it.each([
+    ['empty', ''],
+    ['blank', '   '],
+    ['too long', 'x'.repeat(MAX_RESOURCE_TYPE_LENGTH + 1)],
+  ])('fails a call that sets a label that is %s, and charges nothing', async (_, label) => {
+    const { run } = runServerHalf('startRun', GAMES, (context) => chargeOf(context).setLabel(label))
+    await expect(run).rejects.toThrow('A call\'s label must be non-empty and no longer than')
     expect(chargeEvent).not.toHaveBeenCalled()
   })
 

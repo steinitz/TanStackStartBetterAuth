@@ -67,10 +67,16 @@ test.describe('Wallet Visibility and Reactivity', () => {
     )
     await page.getByRole('button', { name: 'Purge ledger' }).click()
     await expect(page.getByText(/Cached balance is zero/)).toBeVisible()
-    // Falling to zero crosses the low-credits line, and its dialog is modal: the page behind,
-    // the account menu included, takes no clicks until it is closed.
-    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
-    await expectWalletCredits(page, '0 Credits')
+    // Read in the closed menu, with no click. An app that shows the low-credits dialog, as
+    // ChessHurdles does, opens it as the balance falls below its line, and the dialog is modal:
+    // the page behind, the account menu included, takes no clicks until it is closed. The text
+    // is the same widget's either way, so the read still shows the balance changed without a
+    // reload. The dialog's own check is the app's, which shows it; this test is about the
+    // wallet. From 2026-10-28 it closed the dialog here, which upstream's own app, showing none,
+    // could never answer. Steve, 2026-12-11: "at least part of the test should only be in
+    // ChessHurdles".
+    // Whole, not contained: "10 Credits" contains "0 Credits".
+    await expect(walletBadge(page)).toHaveText('0 Credits', { timeout: 15_000 })
 
     // A later ordinary wallet read legitimately creates a fresh daily grant because purge
     // removed today's evidence. The old adjustment rows stay gone. Exact, because the Credits

@@ -50,7 +50,7 @@ export function adminUsersQueryOptions(isAdmin: boolean) {
 }
 
 export const useDeleteUserById = createServerFn({ method: 'POST' })
-  .inputValidator((userId: string) => userId)
+  .validator((userId: string) => userId)
   .handler(async ({ data: userId }) => {
     // Get request context for authentication
     const request = getRequest()
@@ -62,7 +62,7 @@ export const useDeleteUserById = createServerFn({ method: 'POST' })
   })
 
 export const useSetUserRole = createServerFn({ method: 'POST' })
-  .inputValidator((data: { userId: string; role: userRolesType }) => data)
+  .validator((data: { userId: string; role: userRolesType }) => data)
   .handler(async ({ data }) => {
     // Get request context for authentication
     const request = getRequest()
@@ -74,7 +74,7 @@ export const useSetUserRole = createServerFn({ method: 'POST' })
   })
 
 export const useDemoteUserToUserRole = createServerFn({ method: 'POST' })
-  .inputValidator((data: { userId: string }) => data)
+  .validator((data: { userId: string }) => data)
   .handler(async ({ data }) => {
     // Get request context for authentication
     const request = getRequest()
@@ -86,7 +86,7 @@ export const useDemoteUserToUserRole = createServerFn({ method: 'POST' })
   })
 
 export const useUpdateEmailVerificationStatus = createServerFn({ method: 'POST' })
-  .inputValidator((data: unknown) => v.parse(UpdateEmailVerificationStatusSchema, data))
+  .validator((data: unknown) => v.parse(UpdateEmailVerificationStatusSchema, data))
   .handler(async ({ data }) => {
     // Get request context for authentication
     const request = getRequest()

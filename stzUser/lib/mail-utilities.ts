@@ -36,7 +36,7 @@ function escapeHtml(text: string) {
 }
 
 export const sendContactMessage = createServerFn({ method: 'POST' })
-  .inputValidator((data: unknown) => v.parse(ContactMessageSchema, data))
+  .validator((data: unknown) => v.parse(ContactMessageSchema, data))
   .handler(async ({ data }) => {
     const { sendEmail, getEmailEnvironmentVars } = await import('./mail.server')
     const env = getEmailEnvironmentVars()

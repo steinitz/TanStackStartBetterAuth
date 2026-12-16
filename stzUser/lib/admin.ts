@@ -54,7 +54,7 @@ export const getAdminStatus = createServerFn({ method: 'GET' })
   })
 
 export const lookupAdminCreditTarget = createServerFn({ method: 'GET' })
-  .inputValidator((data: unknown) => v.parse(AdminTargetSchema, data))
+  .validator((data: unknown) => v.parse(AdminTargetSchema, data))
   .handler(async ({ data }) => {
     const { requireAdminUser } = await import('./server-auth')
     const { getAdminCreditTargetInternal } = await import('./admin-credit.logic')
@@ -63,7 +63,7 @@ export const lookupAdminCreditTarget = createServerFn({ method: 'GET' })
   })
 
 export const addCredits = createServerFn({ method: 'POST' })
-  .inputValidator((data: unknown) => v.parse(AdminCreditAdjustmentSchema, data))
+  .validator((data: unknown) => v.parse(AdminCreditAdjustmentSchema, data))
   .handler(async ({ data }) => {
     const { requireAdminUser } = await import('./server-auth')
     const { addCreditsInternal } = await import('./admin-credit.logic')
@@ -72,7 +72,7 @@ export const addCredits = createServerFn({ method: 'POST' })
   })
 
 export const removeCredits = createServerFn({ method: 'POST' })
-  .inputValidator((data: unknown) => v.parse(AdminCreditAdjustmentSchema, data))
+  .validator((data: unknown) => v.parse(AdminCreditAdjustmentSchema, data))
   .handler(async ({ data }) => {
     const { requireAdminUser } = await import('./server-auth')
     const { removeCreditsInternal } = await import('./admin-credit.logic')
@@ -89,7 +89,7 @@ export const previewLedgerPurge = createServerFn({ method: 'GET' })
   })
 
 export const purgeLedger = createServerFn({ method: 'POST' })
-  .inputValidator((data: unknown) => v.parse(PurgeLedgerSchema, data))
+  .validator((data: unknown) => v.parse(PurgeLedgerSchema, data))
   .handler(async () => {
     const { requireAdminUser } = await import('./server-auth')
     const { purgeLedgerInternal } = await import('./admin-credit.logic')

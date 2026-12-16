@@ -9,37 +9,32 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as OtherRouteImport } from './routes/other'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as LegalTermsRouteImport } from './routes/legal/terms'
-import { Route as LegalRefundsRouteImport } from './routes/legal/refunds'
-import { Route as LegalPrivacyRouteImport } from './routes/legal/privacy'
-import { Route as LegalPricingRouteImport } from './routes/legal/pricing'
-import { Route as LegalAcknowledgementsRouteImport } from './routes/legal/acknowledgements'
-import { Route as LegalAboutRouteImport } from './routes/legal/about'
-import { Route as AuthVerifyEmailRouteImport } from './routes/auth/verify-email'
-import { Route as AuthUsersRouteImport } from './routes/auth/users'
-import { Route as AuthSignupRouteImport } from './routes/auth/signup'
-import { Route as AuthSigninRouteImport } from './routes/auth/signin'
-import { Route as AuthSetNewPasswordRouteImport } from './routes/auth/setNewPassword'
-import { Route as AuthRequestPasswordResetRouteImport } from './routes/auth/requestPasswordReset'
-import { Route as AuthProfileRouteImport } from './routes/auth/profile'
-import { Route as AuthForRouteTroubleshootingRouteImport } from './routes/auth/forRouteTroubleshooting'
-import { Route as AuthCreditsRouteImport } from './routes/auth/credits'
-import { Route as ApiTestEnvRouteImport } from './routes/api/test-env'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as OtherRouteImport } from './routes/other'
 import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe-webhook'
+import { Route as ApiTestEnvRouteImport } from './routes/api/test-env'
+import { Route as AuthCreditsRouteImport } from './routes/auth/credits'
+import { Route as AuthForRouteTroubleshootingRouteImport } from './routes/auth/forRouteTroubleshooting'
+import { Route as AuthProfileRouteImport } from './routes/auth/profile'
+import { Route as AuthRequestPasswordResetRouteImport } from './routes/auth/requestPasswordReset'
+import { Route as AuthSetNewPasswordRouteImport } from './routes/auth/setNewPassword'
+import { Route as AuthSigninRouteImport } from './routes/auth/signin'
+import { Route as AuthSignupRouteImport } from './routes/auth/signup'
+import { Route as AuthUsersRouteImport } from './routes/auth/users'
+import { Route as AuthVerifyEmailRouteImport } from './routes/auth/verify-email'
+import { Route as LegalAboutRouteImport } from './routes/legal/about'
+import { Route as LegalAcknowledgementsRouteImport } from './routes/legal/acknowledgements'
+import { Route as LegalPricingRouteImport } from './routes/legal/pricing'
+import { Route as LegalPrivacyRouteImport } from './routes/legal/privacy'
+import { Route as LegalRefundsRouteImport } from './routes/legal/refunds'
+import { Route as LegalTermsRouteImport } from './routes/legal/terms'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
-const OtherRoute = OtherRouteImport.update({
-  id: '/other',
-  path: '/other',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -47,75 +42,29 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LegalTermsRoute = LegalTermsRouteImport.update({
-  id: '/legal/terms',
-  path: '/legal/terms',
+const OtherRoute = OtherRouteImport.update({
+  id: '/other',
+  path: '/other',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LegalRefundsRoute = LegalRefundsRouteImport.update({
-  id: '/legal/refunds',
-  path: '/legal/refunds',
+const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
+  id: '/api/stripe-webhook',
+  path: '/api/stripe-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
-  id: '/legal/privacy',
-  path: '/legal/privacy',
+const ApiTestEnvRoute = ApiTestEnvRouteImport.update({
+  id: '/api/test-env',
+  path: '/api/test-env',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LegalPricingRoute = LegalPricingRouteImport.update({
-  id: '/legal/pricing',
-  path: '/legal/pricing',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalAcknowledgementsRoute = LegalAcknowledgementsRouteImport.update({
-  id: '/legal/acknowledgements',
-  path: '/legal/acknowledgements',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalAboutRoute = LegalAboutRouteImport.update({
-  id: '/legal/about',
-  path: '/legal/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
-  id: '/auth/verify-email',
-  path: '/auth/verify-email',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthUsersRoute = AuthUsersRouteImport.update({
-  id: '/auth/users',
-  path: '/auth/users',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthSignupRoute = AuthSignupRouteImport.update({
-  id: '/auth/signup',
-  path: '/auth/signup',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthSigninRoute = AuthSigninRouteImport.update({
-  id: '/auth/signin',
-  path: '/auth/signin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthSetNewPasswordRoute = AuthSetNewPasswordRouteImport.update({
-  id: '/auth/setNewPassword',
-  path: '/auth/setNewPassword',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRequestPasswordResetRoute =
-  AuthRequestPasswordResetRouteImport.update({
-    id: '/auth/requestPasswordReset',
-    path: '/auth/requestPasswordReset',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const AuthProfileRoute = AuthProfileRouteImport.update({
-  id: '/auth/profile',
-  path: '/auth/profile',
+const AuthCreditsRoute = AuthCreditsRouteImport.update({
+  id: '/auth/credits',
+  path: '/auth/credits',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthForRouteTroubleshootingRoute =
@@ -124,19 +73,70 @@ const AuthForRouteTroubleshootingRoute =
     path: '/auth/forRouteTroubleshooting',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AuthCreditsRoute = AuthCreditsRouteImport.update({
-  id: '/auth/credits',
-  path: '/auth/credits',
+const AuthProfileRoute = AuthProfileRouteImport.update({
+  id: '/auth/profile',
+  path: '/auth/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiTestEnvRoute = ApiTestEnvRouteImport.update({
-  id: '/api/test-env',
-  path: '/api/test-env',
+const AuthRequestPasswordResetRoute =
+  AuthRequestPasswordResetRouteImport.update({
+    id: '/auth/requestPasswordReset',
+    path: '/auth/requestPasswordReset',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AuthSetNewPasswordRoute = AuthSetNewPasswordRouteImport.update({
+  id: '/auth/setNewPassword',
+  path: '/auth/setNewPassword',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
-  id: '/api/stripe-webhook',
-  path: '/api/stripe-webhook',
+const AuthSigninRoute = AuthSigninRouteImport.update({
+  id: '/auth/signin',
+  path: '/auth/signin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthSignupRoute = AuthSignupRouteImport.update({
+  id: '/auth/signup',
+  path: '/auth/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthUsersRoute = AuthUsersRouteImport.update({
+  id: '/auth/users',
+  path: '/auth/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
+  id: '/auth/verify-email',
+  path: '/auth/verify-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalAboutRoute = LegalAboutRouteImport.update({
+  id: '/legal/about',
+  path: '/legal/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalAcknowledgementsRoute = LegalAcknowledgementsRouteImport.update({
+  id: '/legal/acknowledgements',
+  path: '/legal/acknowledgements',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalPricingRoute = LegalPricingRouteImport.update({
+  id: '/legal/pricing',
+  path: '/legal/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
+  id: '/legal/privacy',
+  path: '/legal/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalRefundsRoute = LegalRefundsRouteImport.update({
+  id: '/legal/refunds',
+  path: '/legal/refunds',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalTermsRoute = LegalTermsRouteImport.update({
+  id: '/legal/terms',
+  path: '/legal/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -320,18 +320,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/other': {
-      id: '/other'
-      path: '/other'
-      fullPath: '/other'
-      preLoaderRoute: typeof OtherRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -341,116 +334,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/legal/terms': {
-      id: '/legal/terms'
-      path: '/legal/terms'
-      fullPath: '/legal/terms'
-      preLoaderRoute: typeof LegalTermsRouteImport
+    '/other': {
+      id: '/other'
+      path: '/other'
+      fullPath: '/other'
+      preLoaderRoute: typeof OtherRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/legal/refunds': {
-      id: '/legal/refunds'
-      path: '/legal/refunds'
-      fullPath: '/legal/refunds'
-      preLoaderRoute: typeof LegalRefundsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/privacy': {
-      id: '/legal/privacy'
-      path: '/legal/privacy'
-      fullPath: '/legal/privacy'
-      preLoaderRoute: typeof LegalPrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/pricing': {
-      id: '/legal/pricing'
-      path: '/legal/pricing'
-      fullPath: '/legal/pricing'
-      preLoaderRoute: typeof LegalPricingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/acknowledgements': {
-      id: '/legal/acknowledgements'
-      path: '/legal/acknowledgements'
-      fullPath: '/legal/acknowledgements'
-      preLoaderRoute: typeof LegalAcknowledgementsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/about': {
-      id: '/legal/about'
-      path: '/legal/about'
-      fullPath: '/legal/about'
-      preLoaderRoute: typeof LegalAboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/verify-email': {
-      id: '/auth/verify-email'
-      path: '/auth/verify-email'
-      fullPath: '/auth/verify-email'
-      preLoaderRoute: typeof AuthVerifyEmailRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/users': {
-      id: '/auth/users'
-      path: '/auth/users'
-      fullPath: '/auth/users'
-      preLoaderRoute: typeof AuthUsersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/signup': {
-      id: '/auth/signup'
-      path: '/auth/signup'
-      fullPath: '/auth/signup'
-      preLoaderRoute: typeof AuthSignupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/signin': {
-      id: '/auth/signin'
-      path: '/auth/signin'
-      fullPath: '/auth/signin'
-      preLoaderRoute: typeof AuthSigninRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/setNewPassword': {
-      id: '/auth/setNewPassword'
-      path: '/auth/setNewPassword'
-      fullPath: '/auth/setNewPassword'
-      preLoaderRoute: typeof AuthSetNewPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/requestPasswordReset': {
-      id: '/auth/requestPasswordReset'
-      path: '/auth/requestPasswordReset'
-      fullPath: '/auth/requestPasswordReset'
-      preLoaderRoute: typeof AuthRequestPasswordResetRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/profile': {
-      id: '/auth/profile'
-      path: '/auth/profile'
-      fullPath: '/auth/profile'
-      preLoaderRoute: typeof AuthProfileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/forRouteTroubleshooting': {
-      id: '/auth/forRouteTroubleshooting'
-      path: '/auth/forRouteTroubleshooting'
-      fullPath: '/auth/forRouteTroubleshooting'
-      preLoaderRoute: typeof AuthForRouteTroubleshootingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/credits': {
-      id: '/auth/credits'
-      path: '/auth/credits'
-      fullPath: '/auth/credits'
-      preLoaderRoute: typeof AuthCreditsRouteImport
+    '/api/stripe-webhook': {
+      id: '/api/stripe-webhook'
+      path: '/api/stripe-webhook'
+      fullPath: '/api/stripe-webhook'
+      preLoaderRoute: typeof ApiStripeWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/test-env': {
@@ -460,11 +362,109 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTestEnvRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/stripe-webhook': {
-      id: '/api/stripe-webhook'
-      path: '/api/stripe-webhook'
-      fullPath: '/api/stripe-webhook'
-      preLoaderRoute: typeof ApiStripeWebhookRouteImport
+    '/auth/credits': {
+      id: '/auth/credits'
+      path: '/auth/credits'
+      fullPath: '/auth/credits'
+      preLoaderRoute: typeof AuthCreditsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/forRouteTroubleshooting': {
+      id: '/auth/forRouteTroubleshooting'
+      path: '/auth/forRouteTroubleshooting'
+      fullPath: '/auth/forRouteTroubleshooting'
+      preLoaderRoute: typeof AuthForRouteTroubleshootingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/profile': {
+      id: '/auth/profile'
+      path: '/auth/profile'
+      fullPath: '/auth/profile'
+      preLoaderRoute: typeof AuthProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/requestPasswordReset': {
+      id: '/auth/requestPasswordReset'
+      path: '/auth/requestPasswordReset'
+      fullPath: '/auth/requestPasswordReset'
+      preLoaderRoute: typeof AuthRequestPasswordResetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/setNewPassword': {
+      id: '/auth/setNewPassword'
+      path: '/auth/setNewPassword'
+      fullPath: '/auth/setNewPassword'
+      preLoaderRoute: typeof AuthSetNewPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/signin': {
+      id: '/auth/signin'
+      path: '/auth/signin'
+      fullPath: '/auth/signin'
+      preLoaderRoute: typeof AuthSigninRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/signup': {
+      id: '/auth/signup'
+      path: '/auth/signup'
+      fullPath: '/auth/signup'
+      preLoaderRoute: typeof AuthSignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/users': {
+      id: '/auth/users'
+      path: '/auth/users'
+      fullPath: '/auth/users'
+      preLoaderRoute: typeof AuthUsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/verify-email': {
+      id: '/auth/verify-email'
+      path: '/auth/verify-email'
+      fullPath: '/auth/verify-email'
+      preLoaderRoute: typeof AuthVerifyEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/about': {
+      id: '/legal/about'
+      path: '/legal/about'
+      fullPath: '/legal/about'
+      preLoaderRoute: typeof LegalAboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/acknowledgements': {
+      id: '/legal/acknowledgements'
+      path: '/legal/acknowledgements'
+      fullPath: '/legal/acknowledgements'
+      preLoaderRoute: typeof LegalAcknowledgementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/pricing': {
+      id: '/legal/pricing'
+      path: '/legal/pricing'
+      fullPath: '/legal/pricing'
+      preLoaderRoute: typeof LegalPricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/privacy': {
+      id: '/legal/privacy'
+      path: '/legal/privacy'
+      fullPath: '/legal/privacy'
+      preLoaderRoute: typeof LegalPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/refunds': {
+      id: '/legal/refunds'
+      path: '/legal/refunds'
+      fullPath: '/legal/refunds'
+      preLoaderRoute: typeof LegalRefundsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/terms': {
+      id: '/legal/terms'
+      path: '/legal/terms'
+      fullPath: '/legal/terms'
+      preLoaderRoute: typeof LegalTermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {

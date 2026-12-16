@@ -14,7 +14,7 @@ export const MAX_CREDITS_PURCHASE = 10_000_000
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 // Runtime validation, not just types: the client controls this payload, and a TypeScript annotation
-// on `.inputValidator` validates nothing at run time (Codex P2). `v.integer` also rejects NaN and
+// on `.validator` validates nothing at run time (Codex P2). `v.integer` also rejects NaN and
 // Infinity (Number.isInteger is false for both). The input is quantity-only — never a money amount
 // (the server is the sole price authority; the `creditsRequested` name keeps that self-documenting).
 // SDK-free (valibot only) so it stays client-safe — the Stripe-touching create core lives in
@@ -68,7 +68,7 @@ export type { WalletStatus, WalletTransaction }
 export const getWalletStatus = createServerFn({
   method: 'GET',
 })
-  .inputValidator((data?: number) => v.parse(TimezoneOffsetSchema, data))
+  .validator((data?: number) => v.parse(TimezoneOffsetSchema, data))
   .handler(async ({ data: timezoneOffset }) => {
     const { requireSessionUser } = await import('./server-auth')
     const { getWalletStatusInternal } = await import('./wallet.logic')
@@ -111,7 +111,7 @@ export const claimWelcomeGrant = createServerFn({
 export const requestBankTransfer = createServerFn({
   method: 'POST',
 })
-  .inputValidator((data: unknown) => v.parse(BankTransferRequestSchema, data))
+  .validator((data: unknown) => v.parse(BankTransferRequestSchema, data))
   .handler(async ({ data }) => {
     const { requireSessionUser } = await import('./server-auth')
     const { requestBankTransferForUser } = await import('./wallet-bank-transfer.server')
@@ -126,7 +126,7 @@ export const requestBankTransfer = createServerFn({
 export const createStripePaymentIntent = createServerFn({
   method: 'POST',
 })
-  .inputValidator((data: unknown) => v.parse(CreatePaymentIntentSchema, data))
+  .validator((data: unknown) => v.parse(CreatePaymentIntentSchema, data))
   .handler(async ({ data }) => {
     const { requireSessionUser } = await import('./server-auth')
     const user = await requireSessionUser()
@@ -145,7 +145,7 @@ export const createStripePaymentIntent = createServerFn({
 export const checkPurchase = createServerFn({
   method: 'GET',
 })
-  .inputValidator((data: unknown) => v.parse(CheckPurchaseSchema, data))
+  .validator((data: unknown) => v.parse(CheckPurchaseSchema, data))
   .handler(async ({ data }) => {
     const { requireSessionUser } = await import('./server-auth')
     const { checkPurchaseInternal } = await import('./wallet.logic')

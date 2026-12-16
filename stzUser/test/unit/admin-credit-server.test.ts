@@ -9,7 +9,7 @@ vi.mock('@tanstack/react-start', () => ({
       const data = validator(input?.data)
       return serverHandler({ data })
     }
-    serverFunction.inputValidator = (nextValidator: typeof validator) => {
+    serverFunction.validator = (nextValidator: typeof validator) => {
       validator = nextValidator
       return serverFunction
     }

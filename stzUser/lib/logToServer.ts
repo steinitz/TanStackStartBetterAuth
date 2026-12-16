@@ -166,7 +166,7 @@ export async function logWithThrottledNotification(event: LogEvent): Promise<voi
  * `suppressNotification`, so browser telemetry stays quiet unless a caller asks.
  */
 const logToServerRpc = createServerFn({ method: 'POST' })
-  .inputValidator((data: unknown) => v.parse(LogSchema, data))
+  .validator((data: unknown) => v.parse(LogSchema, data))
   .handler(async ({ data }) => {
     const userAgent = getRequest()?.headers?.get('user-agent') ?? undefined;
     await logWithThrottledNotification({ ...data, suppressNotification: !data.notify, source: 'Client', userAgent });

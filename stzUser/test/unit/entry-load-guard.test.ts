@@ -9,12 +9,13 @@ import { APP_STARTED_FLAG, ENTRY_LOAD_GUARD } from '~stzUser/lib/entry-load-guar
 
 const CHROME = 'Failed to fetch dynamically imported module: https://example.test/assets/main-C5H5AcLK.js'
 const SAFARI = 'Importing a module script failed.'
+const ENTRY_TAG = { tagName: 'SCRIPT', type: 'module' }
 
 function fakeWindow() {
   const notes = new Map<string, string>()
-  let listener = (_event: unknown) => {}
+  const listeners: Record<string, (event: unknown) => void> = {}
   const win: Record<string, unknown> & { location: { reload: ReturnType<typeof vi.fn> } } = {
-    addEventListener: (_name: string, handler: typeof listener) => { listener = handler },
+    addEventListener: (name: string, handler: (event: unknown) => void) => { listeners[name] = handler },
     location: { reload: vi.fn() },
     sessionStorage: {
       getItem: (key: string) => notes.get(key) ?? null,
@@ -22,7 +23,11 @@ function fakeWindow() {
     },
   }
   new Function('window', ENTRY_LOAD_GUARD)(win)
-  return { win, reject: (message: string) => listener({ reason: new Error(message) }) }
+  return {
+    win,
+    reject: (message: string) => listeners.unhandledrejection({ reason: new Error(message) }),
+    fail: (target: unknown) => listeners.error({ target }),
+  }
 }
 
 beforeEach(() => {
@@ -40,17 +45,27 @@ describe('a page whose entry file is gone', () => {
     expect(win.location.reload).toHaveBeenCalledTimes(1)
   })
 
+  it('reloads when the script tag naming the entry fails', () => {
+    const { win, fail } = fakeWindow()
+    fail(ENTRY_TAG)
+    expect(win.location.reload).toHaveBeenCalledTimes(1)
+  })
+
   it('leaves any other failure alone', () => {
-    const { win, reject } = fakeWindow()
+    const { win, reject, fail } = fakeWindow()
     reject('Failed to fetch')
+    fail({ tagName: 'LINK', type: '' })
+    fail({ tagName: 'SCRIPT', type: 'text/javascript' })
+    fail(win)
     expect(win.location.reload).not.toHaveBeenCalled()
   })
 
   // After that a failed import is a route chunk, and reloading could lose what's on the page.
   it('stands down once the app has started', () => {
-    const { win, reject } = fakeWindow()
+    const { win, reject, fail } = fakeWindow()
     win[APP_STARTED_FLAG] = true
     reject(CHROME)
+    fail(ENTRY_TAG)
     expect(win.location.reload).not.toHaveBeenCalled()
   })
 

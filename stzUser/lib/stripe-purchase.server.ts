@@ -52,7 +52,7 @@ export async function createPaymentIntentForUser(
     {
       amount: amountCents,
       currency: 'aud',
-      payment_method_types: ['card'],
+      allowed_payment_method_types: ['card'],
       metadata: {
         userId,
         creditsRequested: String(creditsRequested),

@@ -78,7 +78,7 @@ describe('createPaymentIntentForUser (server-priced create core)', () => {
     expect(params).toMatchObject({
       amount: 10000,
       currency: 'aud',
-      payment_method_types: ['card'],
+      allowed_payment_method_types: ['card'],
       metadata: {
         userId: 'user_1',
         creditsRequested: '100000',

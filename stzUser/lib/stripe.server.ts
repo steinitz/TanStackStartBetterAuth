@@ -15,7 +15,7 @@ let stripeSingleton: Stripe | null = null
 
 export function getStripe(): Stripe {
   if (!stripeSingleton) {
-    // apiVersion intentionally omitted — inherit the SDK's pinned 2026-06-24.dahlia default.
+    // apiVersion intentionally omitted — the SDK pins one, and it moves when the SDK does.
     // If STRIPE_SECRET_KEY is unset, getEnvVar returns '' and this throws loudly (by design).
     stripeSingleton = new Stripe(getEnvVar('STRIPE_SECRET_KEY'))
   }

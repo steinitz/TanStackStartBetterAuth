@@ -217,7 +217,7 @@ describe('CreditsAdminPage', () => {
     const targetForm = view.getByRole('form', { name: 'Credit target selection' })
     const feedbackSlot = view.getByLabelText('Credit target lookup feedback')
     expect(feedbackSlot).toBeEmptyDOMElement()
-    expect(feedbackSlot).toHaveStyle({ minHeight: '1.5rem' })
+    expect(feedbackSlot.style.minHeight).toBe('1.5rem')
 
     const targetIdInput = view.getByLabelText('Please enter a user ID')
     expect(targetIdInput).toHaveAttribute('aria-invalid', 'false')

@@ -15,7 +15,7 @@ describe('HelpDisclosure', () => {
     const summary = view.getByLabelText('Explain configured access')
     const details = summary.closest('details')
 
-    expect(details).toHaveStyle({ margin: '0 0 0 0.4rem' })
+    expect(details?.style.margin).toBe('0px 0px 0px 0.4rem')
     expect(view.container.querySelector('style')).toHaveTextContent(
       'summary::-webkit-details-marker',
     )

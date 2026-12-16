@@ -8,7 +8,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest'
 
-describe.sequential('stripe.server (lazy init — boot safety)', () => {
+describe('stripe.server (lazy init — boot safety)', () => {
   beforeEach(() => {
     delete process.env.STRIPE_SECRET_KEY
     delete process.env.STRIPE_WEBHOOK_SECRET

@@ -9,7 +9,7 @@ import { describe, it, expect } from 'vitest'
 import { db } from '~stzUser/lib/database'
 import { addColumnIfMissing, ensureAdditionalTables } from '~stzUser/lib/migrations'
 
-describe.sequential('ensureAdditionalTables', () => {
+describe('ensureAdditionalTables', () => {
   it('runs twice without throwing', async () => {
     await ensureAdditionalTables()
     await expect(ensureAdditionalTables()).resolves.toBeUndefined()

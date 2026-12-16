@@ -18,7 +18,7 @@ import { auth } from '~stzUser/lib/auth'
 import { ensureAdditionalTables } from '~stzUser/lib/migrations'
 import { testConstants } from '~stzUser/test/constants'
 
-describe.sequential('Stripe purchase grant (idempotent)', () => {
+describe('Stripe purchase grant (idempotent)', () => {
   const runId = `${Date.now()}-${Math.floor(Math.random() * 1e6)}`
   let testUserId: string
   let piCounter = 0

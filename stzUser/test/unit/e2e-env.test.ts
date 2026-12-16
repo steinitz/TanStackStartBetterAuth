@@ -52,7 +52,7 @@ function serializeEnv(env: Record<string, string>): string {
   return `${Object.entries(env).map(([key, value]) => `${key}=${value}`).join('\n')}\n`;
 }
 
-describe.sequential('E2E environment contract loader', () => {
+describe('E2E environment contract loader', () => {
   let rootDir: string;
   let originalProcessEnv: NodeJS.ProcessEnv;
 

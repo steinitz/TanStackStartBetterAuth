@@ -12,7 +12,7 @@ import { describe, it, expect, beforeAll } from 'vitest'
 import { db } from '~stzUser/lib/database'
 import { ensureAdditionalTables } from '~stzUser/lib/migrations'
 
-describe.sequential('Stripe PI-id idempotency column', () => {
+describe('Stripe PI-id idempotency column', () => {
   const runId = `${Date.now()}-${Math.floor(Math.random() * 1e6)}`
   const userId = `mig-user-${runId}`
 

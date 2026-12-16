@@ -13,7 +13,7 @@ import { auth } from '~stzUser/lib/auth'
 import { ensureAdditionalTables } from '~stzUser/lib/migrations'
 import { testConstants } from '~stzUser/test/constants'
 
-describe.sequential('checkPurchaseInternal (user-scoped purchase lookup)', () => {
+describe('checkPurchaseInternal (user-scoped purchase lookup)', () => {
   const runId = `${Date.now()}-${Math.floor(Math.random() * 1e6)}`
   let ownerId: string
   let strangerId: string

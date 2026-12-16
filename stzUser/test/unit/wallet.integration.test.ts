@@ -11,7 +11,7 @@ import { auth } from '~stzUser/lib/auth'
 import { ensureAdditionalTables } from '~stzUser/lib/migrations'
 import { testConstants } from '~stzUser/test/constants'
 
-describe.skipIf(inject('dbLocked')).sequential('Wallet Ledger Integration', () => {
+describe.skipIf(inject('dbLocked'))('Wallet Ledger Integration', () => {
   let testUserId: string
 
   beforeAll(async () => {

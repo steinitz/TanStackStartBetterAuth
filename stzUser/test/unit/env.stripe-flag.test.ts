@@ -16,7 +16,7 @@ const restoreEnvVar = (name: string, value: string | undefined) => {
   }
 }
 
-describe.sequential('IS_STRIPE_ENABLED (server, env-driven)', () => {
+describe('IS_STRIPE_ENABLED (server, env-driven)', () => {
   beforeEach(() => {
     vi.resetModules()
     delete process.env.IS_STRIPE_ENABLED

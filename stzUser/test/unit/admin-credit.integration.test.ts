@@ -19,7 +19,7 @@ import {
 } from '~stzUser/lib/wallet.logic'
 import { testConstants } from '~stzUser/test/constants'
 
-describe.sequential('admin credit accounting integration', () => {
+describe('admin credit accounting integration', () => {
   const runId = `${Date.now()}-${Math.floor(Math.random() * 1e6)}`
   let userCounter = 0
 

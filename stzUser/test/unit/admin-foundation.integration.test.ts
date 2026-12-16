@@ -58,7 +58,7 @@ async function sessionCount(userId: string) {
   return Number(result.rows[0]?.count ?? 0)
 }
 
-describe.sequential('effective admin foundation integration', () => {
+describe('effective admin foundation integration', () => {
   beforeAll(async () => {
     await ensureAdditionalTables()
   })

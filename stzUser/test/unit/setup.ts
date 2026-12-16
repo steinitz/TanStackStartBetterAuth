@@ -1,4 +1,4 @@
-import '@testing-library/jest-dom'
+import '@testing-library/jest-dom/vitest'
 
 // jsdom has no showModal or close on <dialog>, and stzUtils' Dialog is a native one. Configurable,
 // so a test file may define or assign its own. Guarded for test files that run without a DOM.

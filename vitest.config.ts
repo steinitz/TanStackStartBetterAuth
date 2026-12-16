@@ -10,9 +10,9 @@ export default defineConfig({
     },
     environment: 'jsdom',
     // Integration tests share one on-disk libSQL file. SQLite is single-writer, so
-    // running test *files* in parallel causes SQLITE_BUSY. Serialize files. Note: the per-file
-    // `describe.sequential` only orders tests *within* a file — it does NOT prevent cross-file
-    // contention, so this flag is the actual guard.
+    // running test *files* in parallel causes SQLITE_BUSY. Serialize files. Note: tests *within*
+    // a file already run in order — that does NOT prevent cross-file contention, so this flag is
+    // the actual guard.
     fileParallelism: false,
     /* Inject the DB path before any module initializes. database.ts reads process.env.DATABASE_URL
        and creates its client at module load time. Keep the unit setup file limited to jest-dom;

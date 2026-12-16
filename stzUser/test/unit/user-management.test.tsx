@@ -153,19 +153,20 @@ describe('UserManagement effective admin display', () => {
     expect(identityAndVerificationGroup).toHaveStyle({
       display: 'flex',
       flexDirection: 'column',
-      gap: '0.5rem',
     })
-    expect(identityAndVerificationGroup?.firstElementChild).toHaveStyle({
+    expect(identityAndVerificationGroup?.style.gap).toBe('0.5rem')
+    const identityGroup = identityAndVerificationGroup?.firstElementChild as HTMLElement
+    expect(identityGroup).toHaveStyle({
       display: 'flex',
       flexDirection: 'column',
-      gap: '1rem',
     })
+    expect(identityGroup.style.gap).toBe('1rem')
     expect(emailVerificationCheckbox).toBeChecked()
     expect(emailVerificationCheckbox.parentElement).toHaveStyle({
       alignItems: 'center',
       display: 'flex',
-      gap: '0.5rem',
     })
+    expect(emailVerificationCheckbox.parentElement?.style.gap).toBe('0.5rem')
     expect(emailVerificationCheckbox).toHaveStyle({
       margin: '0',
       minWidth: 'auto',
@@ -238,9 +239,7 @@ describe('UserManagement effective admin display', () => {
     const environmentRoleCheckbox = view.getByLabelText('Stored admin role') as HTMLInputElement
     expect(environmentRoleCheckbox).toBeDisabled()
     expect(environmentRoleCheckbox).not.toBeChecked()
-    expect(environmentRoleCheckbox.labels?.[0]).toHaveStyle({
-      color: 'var(--color-text-secondary)',
-    })
+    expect(environmentRoleCheckbox.labels?.[0].style.color).toBe('var(--color-text-secondary)')
     expect(view.container.querySelector('#stored-admin-role-read-only-note')).toHaveTextContent(
       'The Stored admin role checkbox, above, is disabled while ADMIN_USER_IDS grants admin access.',
     )
@@ -303,10 +302,8 @@ describe('UserManagement effective admin display', () => {
 
     dialog = openPlainUser()
     const actionGroup = within(dialog).getByRole('button', { name: 'Close user editor' }).parentElement
-    expect(actionGroup).toHaveStyle({
-      justifyContent: 'space-between',
-      marginTop: '1rem',
-    })
+    expect(actionGroup).toHaveStyle({ justifyContent: 'space-between' })
+    expect(actionGroup?.style.marginTop).toBe('1rem')
     expect(within(dialog).getAllByRole('button')).toHaveLength(3)
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close user editor' }))
     expect(dialog).not.toHaveAttribute('open')

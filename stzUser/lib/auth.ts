@@ -65,6 +65,16 @@ export const authOptions: BetterAuthOptions = {
     db: db,
     type: "sqlite",
   },
+  advanced: {
+    ipAddress: {
+      // How better-auth tells visitors apart for its rate limits. Netlify sets this header. The
+      // default, x-forwarded-for, can hold a list, which better-auth 1.7 won't trust, and it counts
+      // every visitor it can't place as one: three sign-ins per ten seconds for the whole site.
+      ipAddressHeaders: ['x-nf-client-connection-ip'],
+    },
+  },
+  // The E2E app has no Netlify in front of it, so every test would count as that one visitor.
+  ...(process.env.PLAYWRIGHT_RUNNING === 'true' ? { rateLimit: { enabled: false } } : {}),
   logger: {
     level: 'debug',
     log: (level, message, ...args) => {
@@ -138,10 +148,12 @@ export const authOptions: BetterAuthOptions = {
       // - text/html: the email content
 
       // only send the email if it's not a change email request
-      // this is fragile but works for now because the url includes 'callbackURL=/auth/profile'
+      // An email change is known by where its link returns to, which Profile sets to the profile page.
+      // Read it as a parameter: better-auth 1.7 encodes it, so the plain path isn't in the url's text.
       console.log('🔍 DEBUG: request.url =', request?.url);
       console.log('🔍 DEBUG: routeStrings.profile =', routeStrings.profile);
-      const isEmailChange = request?.url.includes(routeStrings.profile)
+      const callbackURL = request && new URL(request.url).searchParams.get('callbackURL')
+      const isEmailChange = callbackURL?.includes(routeStrings.profile)
       console.log('🔍 DEBUG: isEmailChange =', isEmailChange);
       if (!isEmailChange) {
         console.log('📧 sendVerificationEmail: sending signup verification email to', user.email);

@@ -191,7 +191,7 @@ export const Profile = () => {
           })
           data = result.data
           error = result.error
-        } catch (e) {
+        } catch (e: any) {
           error = {message: `Network error: ${e?.message || 'Unknown error'}`}
           data = null
         }

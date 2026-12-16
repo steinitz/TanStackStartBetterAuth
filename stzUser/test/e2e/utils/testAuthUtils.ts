@@ -1,5 +1,6 @@
 import { auth } from '~stzUser/lib/auth'
 import type { Page } from '@playwright/test'
+import type { TestCookie } from 'better-auth/plugins'
 import { testConstants } from '~stzUser/test/constants'
 
 /**
@@ -89,7 +90,7 @@ export async function createAuthenticatedUser(
   const baseURL = testConstants.testBaseURL
   const isHttps = baseURL.startsWith('https')
 
-  const mappedCookies = cookies.map(c => ({
+  const mappedCookies = cookies.map((c: TestCookie) => ({
     ...c,
     domain: 'localhost',
     secure: isHttps,

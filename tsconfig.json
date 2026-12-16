@@ -5,6 +5,8 @@
     "module": "ESNext",
     "target": "ES2022",
     "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
     "strict": true,
     "paths": {
       "~/*": ["./src/*"],

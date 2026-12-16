@@ -1,10 +1,9 @@
 // vite.config.ts
 import { defineConfig } from 'vite'
-import tsConfigPaths from 'vite-tsconfig-paths'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import netlify from '@netlify/vite-plugin-tanstack-start'
 import viteReact from '@vitejs/plugin-react-swc'
-import { buildVersion } from './stzUser/lib/build-version'
+import { buildVersion } from './stzUser/lib/build-version.ts'
 
 export default defineConfig(({ command }) => ({
   server: {
@@ -14,13 +13,13 @@ export default defineConfig(({ command }) => ({
     strictPort: true,
   },
   plugins: [
-    tsConfigPaths(),
     tanstackStart(),
     netlify(),
     viteReact(),
     buildVersion(),
   ],
   resolve: {
+    tsconfigPaths: true,
     alias: command === 'build'
       ? {
         '@libsql/client': '@libsql/client/web',
@@ -57,14 +56,14 @@ export default defineConfig(({ command }) => ({
   environments: {
     client: {
       build: {
-        rollupOptions: {
+        rolldownOptions: {
           external: ['nodemailer'],
         },
       },
     },
   },
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       external: [
         // Exclude reference directory from build
         /^\/reference\//,

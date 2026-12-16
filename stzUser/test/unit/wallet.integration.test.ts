@@ -2,6 +2,7 @@
  * @vitest-environment node
  */
 import { describe, it, expect, beforeEach, beforeAll, afterEach, inject, vi } from 'vitest'
+import { sql } from 'kysely'
 import { db } from '~stzUser/lib/database'
 import { getWalletStatusInternal, grantCreditsInternal, claimWelcomeGrantInternal, chargeEvent } from '~stzUser/lib/wallet.logic'
 import { removeCreditsInternal } from '~stzUser/lib/admin-credit.logic'
@@ -10,6 +11,9 @@ import { clientEnv } from '~stzUser/lib/env'
 import { auth } from '~stzUser/lib/auth'
 import { ensureAdditionalTables } from '~stzUser/lib/migrations'
 import { testConstants } from '~stzUser/test/constants'
+
+// The day's grant and the charge after it can share a millisecond, so created_at can't say which came last.
+const LAST_WRITTEN = sql`rowid`
 
 describe.skipIf(inject('dbLocked'))('Wallet Ledger Integration', () => {
   let testUserId: string
@@ -73,7 +77,7 @@ describe.skipIf(inject('dbLocked'))('Wallet Ledger Integration', () => {
         .selectFrom('transactions')
         .select(['amount', 'description'])
         .where('user_id', '=', testUserId)
-        .orderBy('created_at', 'desc')
+        .orderBy(LAST_WRITTEN, 'desc')
         .executeTakeFirst()
       expect(row).toMatchObject({ amount: -5, description: 'Game saved' })
     })
@@ -90,7 +94,7 @@ describe.skipIf(inject('dbLocked'))('Wallet Ledger Integration', () => {
         .selectFrom('transactions')
         .select('amount')
         .where('user_id', '=', testUserId)
-        .orderBy('created_at', 'desc')
+        .orderBy(LAST_WRITTEN, 'desc')
         .executeTakeFirst()
       expect(row).toMatchObject({ amount: -3 })
     })

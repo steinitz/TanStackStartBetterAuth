@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { THROTTLE_WINDOWS, checkThrottle, recordNotifySent, resetThrottleState, throttleNotice } from 'stzUser/lib/logToServer';
+import { THROTTLE_WINDOWS, checkThrottle, recordNotifySent, resetThrottleState, throttleNotice } from '~stzUser/lib/logToServer';
 
 const [BURST, STORM] = THROTTLE_WINDOWS;
 

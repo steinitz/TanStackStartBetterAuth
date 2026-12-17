@@ -238,7 +238,7 @@ function TransactionsPage() {
 
       <div style={{ margin: '2rem auto 0', maxWidth: '56rem', width: '100%' }}>
         <h3>History Ledger</h3>
-        <p>A complete ledger of your credit grants and consumption.</p>
+        <p>A ledger of your credit grants and consumption.</p>
         <TransactionLedger
           transactions={transactions}
           isPending={areTransactionsPending}

@@ -73,8 +73,10 @@ export const authOptions: BetterAuthOptions = {
       ipAddressHeaders: ['x-nf-client-connection-ip'],
     },
   },
-  // The E2E app has no Netlify in front of it, so every test would count as that one visitor.
-  ...(process.env.PLAYWRIGHT_RUNNING === 'true' ? { rateLimit: { enabled: false } } : {}),
+  // On unless we say otherwise, rather than left to better-auth, which limits only when NODE_ENV is
+  // production: 1.7 asks that as the server runs, and Netlify's functions leave NODE_ENV unset. Off
+  // for E2E, which has no Netlify in front of it, so every test would count as that one visitor.
+  rateLimit: { enabled: process.env.PLAYWRIGHT_RUNNING !== 'true' },
   logger: {
     level: 'debug',
     log: (level, message, ...args) => {

@@ -207,12 +207,14 @@ describe('TransactionLedger', () => {
     const view = render(
       <TransactionLedger transactions={undefined} isPending={true} isError={false} />,
     )
-    expect(view.getByText('Loading transactions...')).toBeInTheDocument()
+    const ghost = () => view.container.querySelector('.ghost')
+    expect(ghost()).toBeInTheDocument()
 
     view.rerender(
       <TransactionLedger transactions={undefined} isPending={false} isError={true} />,
     )
     expect(view.getByText(/could not be refreshed/i)).toBeInTheDocument()
+    expect(ghost()).not.toBeInTheDocument()
     expect(view.queryByText('No transactions found.')).not.toBeInTheDocument()
 
     view.rerender(

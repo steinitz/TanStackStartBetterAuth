@@ -81,6 +81,22 @@
   }
 }
 
+/* The bars of a table's ghost, shown while its rows are on their way: see stzUtils' Ghost.
+
+   Each bar is a strikethrough as thick as the letters are tall, in place of the words. It belongs to
+   the words, so it is as long as they are and wraps where they wrap, and the ghost keeps the real
+   table's columns and row heights with no sizes of its own.
+
+   The words are hidden by their fill rather than their color, so a cell with a color of its own needs
+   nothing more. Written out in full: older Safari doesn't take a thickness in `text-decoration`. */
+.ghost td {
+  -webkit-text-fill-color: transparent;
+  text-decoration-line: line-through;
+  text-decoration-color: var(--color-bg-secondary);
+  text-decoration-thickness: 0.7em;
+  text-decoration-skip-ink: none;
+}
+
 /* Tooltip container */
 .tooltip {
   position: relative;

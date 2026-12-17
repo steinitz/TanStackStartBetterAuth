@@ -1,4 +1,5 @@
 import type { WalletTransaction } from '~stzUser/lib/wallet'
+import { Ghost } from '~stzUtils/components/Ghost'
 import { TableViewport } from '~stzUtils/components/TableViewport'
 
 type TransactionLedgerProps = {
@@ -12,13 +13,27 @@ type TransactionLedgerProps = {
   typeNames?: Partial<Record<WalletTransaction['type'], string>>
 }
 
+// The ledger's ghost is drawn with these. The words are only for their length, and deliberately not a
+// real entry's, so a test that looks for one can't find it here. Ten fill the ledger's box.
+const STAND_INS: WalletTransaction[] = Array.from({ length: 10 }, (_, index) => ({
+  id: `stand-in-${index}`,
+  user_id: '',
+  type: index % 3 === 1 ? 'purchase' : 'daily_grant',
+  amount: 100,
+  description: index % 3 === 1 ? 'Words of one length' : 'Others, not as long',
+  created_at: '2026-12-17T12:00:00.000Z',
+  stripe_payment_intent_id: null,
+}))
+
 export function TransactionLedger({
   transactions,
   isPending,
   isError,
   typeNames,
 }: TransactionLedgerProps) {
-  if (isPending) return <p>Loading transactions...</p>
+  if (isPending) {
+    return <Ghost><LedgerTable transactions={STAND_INS} typeNames={typeNames} /></Ghost>
+  }
 
   if (isError) {
     return <p>Credit information could not be refreshed. Please try again.</p>
@@ -26,6 +41,13 @@ export function TransactionLedger({
 
   if (!transactions?.length) return <p>No transactions found.</p>
 
+  return <LedgerTable transactions={transactions} typeNames={typeNames} />
+}
+
+function LedgerTable({ transactions, typeNames }: {
+  transactions: WalletTransaction[]
+  typeNames: TransactionLedgerProps['typeNames']
+}) {
   // Scrolls inside its own box rather than growing the page: a ledger gains a row for every
   // charge — Steve, 2026-10-06. 27rem is the height ChessHurdles' game lists scroll at.
   return (
@@ -46,9 +68,10 @@ export function TransactionLedger({
             </tr>
           </thead>
           <tbody>
-            {transactions?.map((transaction) => (
+            {transactions.map((transaction) => (
               <tr key={transaction.id} style={{ borderBottom: '1px solid var(--color-bg-secondary)' }}>
-                <td style={{ padding: '0.5rem' }}>
+                {/* The ghost is drawn on the server first, whose date may be written another way. */}
+                <td style={{ padding: '0.5rem' }} suppressHydrationWarning>
                   {new Date(transaction.created_at).toLocaleDateString()}
                 </td>
                 <td style={{ padding: '0.5rem', textTransform: 'capitalize' }}>

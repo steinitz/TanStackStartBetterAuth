@@ -74,7 +74,7 @@ function LedgerTable({ transactions, typeNames }: {
                 <td style={{ padding: '0.5rem' }} suppressHydrationWarning>
                   {new Date(transaction.created_at).toLocaleDateString()}
                 </td>
-                <td style={{ padding: '0.5rem', textTransform: 'capitalize' }}>
+                <td style={{ padding: '0.5rem', textAlign: 'left', textTransform: 'capitalize' }}>
                   {typeNames?.[transaction.type] ?? transaction.type.replace(/_/g, ' ')}
                 </td>
                 <td style={{
@@ -84,7 +84,7 @@ function LedgerTable({ transactions, typeNames }: {
                 }}>
                   {transaction.amount > 0 ? `+${transaction.amount}` : transaction.amount}
                 </td>
-                <td style={{ overflowWrap: 'break-word', padding: '0.5rem' }}>
+                <td style={{ overflowWrap: 'break-word', padding: '0.5rem', textAlign: 'left' }}>
                   {transaction.description}
                 </td>
               </tr>

@@ -247,12 +247,12 @@ function TransactionsPage() {
       <Spacer orientation="vertical" />
 
       <div style={{ margin: '2rem auto 0', maxWidth: '56rem', width: '100%' }}>
-        <h3>History Ledger {isRefreshing && <BusySpinner label="Loading the ledger" />}</h3>
-        <p>A ledger of your credit grants and consumption.</p>
+        <h3>Credits Ledger {isRefreshing && <BusySpinner label="Loading the ledger" />}</h3>
         <TransactionLedger
           transactions={transactions}
           isPending={areTransactionsPending}
           isError={areTransactionsError}
+          typeNames={{ consumption: 'Usage' }}
         />
       </div>
 

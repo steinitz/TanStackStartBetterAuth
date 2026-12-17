@@ -4,6 +4,7 @@ import { claimWelcomeGrant, requestBankTransfer } from '~stzUser/lib/wallet'
 import { useTransactions, useWallet } from '~stzUser/lib/wallet-queries'
 import { clientEnv } from '~stzUser/lib/env'
 import { useState } from 'react'
+import { BusySpinner } from '~stzUtils/components/BusySpinner'
 import { Spacer } from '~stzUtils/components/Spacer'
 import { Dialog, makeDialogRef } from '~stzUtils/components/Dialog'
 import { PaymentForm, StripeReturnHandler } from '~stzUser/components/stripe/PaymentForm'
@@ -20,7 +21,7 @@ type CreditsSearch = {
 }
 
 function TransactionsPage() {
-  const { data: session } = useSession()
+  const { data: session, isPending: isSessionPending } = useSession()
   const {
     wallet: walletStatus,
     refreshWallet,
@@ -77,7 +78,9 @@ function TransactionsPage() {
     }
   }
 
-  if (!session?.user) {
+  // Said only once it is known. Until then the page draws itself with the ledger's ghost: a reload
+  // used to tell a signed-in user to sign in, for as long as the session took to arrive.
+  if (!isSessionPending && !session?.user) {
     return (
       <div style={{ padding: '4rem 2rem', textAlign: 'center', maxWidth: '600px', margin: '0 auto' }}>
         <p style={{ marginBottom: '1.5rem' }}>
@@ -90,7 +93,11 @@ function TransactionsPage() {
 
   const showBankSection = !clientEnv.IS_STRIPE_ENABLED && clientEnv.BANK_TRANSFER_BSB && clientEnv.BANK_TRANSFER_ACC
   const totalCost = (Number(purchaseAmount || 0) * clientEnv.CREDIT_PRICE_AUD).toFixed(2)
-  const isRefreshing = isWalletFetching || areTransactionsFetching
+  // The first load included, from before the session is known.
+  const isRefreshing = isWalletFetching || areTransactionsFetching || areTransactionsPending
+  // Until the wallet is read the grant counts as claimed, as it nearly always is, so the offer isn't
+  // held out to a user who has had it and then taken back.
+  const canClaimWelcome = walletStatus?.welcomeClaimed === false
 
   return (
     <div style={{
@@ -137,11 +144,14 @@ function TransactionsPage() {
         <div style={{ textAlign: 'left' }}>
           {clientEnv.IS_STRIPE_ENABLED ? (
             stripeReturn.isReturn ? (
-              <StripeReturnHandler
-                clientSecret={stripeReturn.clientSecret}
-                onCreditsGranted={refreshWallet}
-                onHandled={() => navigate({ to: '/auth/credits', search: {}, replace: true })}
-              />
+              // It keeps the refresh it was first given, which needs to know whose wallet to read.
+              session?.user && (
+                <StripeReturnHandler
+                  clientSecret={stripeReturn.clientSecret}
+                  onCreditsGranted={refreshWallet}
+                  onHandled={() => navigate({ to: '/auth/credits', search: {}, replace: true })}
+                />
+              )
             ) : (
               <PaymentForm onCreditsGranted={refreshWallet} />
             )
@@ -212,17 +222,17 @@ function TransactionsPage() {
           <p style={{
             margin: 0,
             flex: '1 1 300px',
-            opacity: walletStatus?.welcomeClaimed ? 0.5 : 1
+            opacity: canClaimWelcome ? 1 : 0.5
           }}>
             New here? Get started with <strong>{clientEnv.WELCOME_GRANT_CREDITS} free credits</strong>:
           </p>
           <button
             onClick={handleClaimGrant}
-            disabled={walletStatus?.welcomeClaimed || isRequesting}
+            disabled={!canClaimWelcome || isRequesting}
             style={{
               minWidth: '180px',
-              opacity: walletStatus?.welcomeClaimed ? 0.5 : 1,
-              cursor: walletStatus?.welcomeClaimed ? 'not-allowed' : 'pointer'
+              opacity: canClaimWelcome ? 1 : 0.5,
+              cursor: canClaimWelcome ? 'pointer' : 'not-allowed'
             }}
           >
             {walletStatus?.welcomeClaimed ? creditsStrings.welcomeGrantClaimed : creditsStrings.claimWelcomeGrant}
@@ -230,14 +240,14 @@ function TransactionsPage() {
         </div>
 
         <p style={{ marginTop: '1rem' }}>
-          You{walletStatus?.welcomeClaimed ? '' : "'ll also"} receive an automatic <strong>{clientEnv.DAILY_GRANT_CREDITS} credit top-up</strong> on your first visit or action each day.
+          You{canClaimWelcome ? "'ll also" : ''} receive an automatic <strong>{clientEnv.DAILY_GRANT_CREDITS} credit top-up</strong> on your first visit or action each day.
         </p>
       </section>
 
       <Spacer orientation="vertical" />
 
       <div style={{ margin: '2rem auto 0', maxWidth: '56rem', width: '100%' }}>
-        <h3>History Ledger</h3>
+        <h3>History Ledger {isRefreshing && <BusySpinner label="Loading the ledger" />}</h3>
         <p>A ledger of your credit grants and consumption.</p>
         <TransactionLedger
           transactions={transactions}
@@ -257,7 +267,7 @@ function TransactionsPage() {
         }}>
           <p><strong>BSB:</strong> {clientEnv.BANK_TRANSFER_BSB}</p>
           <p><strong>Account:</strong> {clientEnv.BANK_TRANSFER_ACC}</p>
-          <p><strong>Reference:</strong> {(session.user.name && session.user.name.length >= 5) ? session.user.name : session.user.email}</p>
+          <p><strong>Reference:</strong> {(session?.user.name && session.user.name.length >= 5) ? session.user.name : session?.user.email}</p>
         </div>
         <p style={{ marginTop: '1rem' }}>
           We have been notified of your request and will credit your account as soon as the funds arrive.

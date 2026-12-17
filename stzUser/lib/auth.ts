@@ -87,10 +87,8 @@ export const authOptions: BetterAuthOptions = {
     changeEmail: {
       enabled: true,
       sendChangeEmailConfirmation: async (
-        { user, newEmail, url }
+        { newEmail, url }
       ) => {
-        console.log('🔧 sendChangeEmailVerification called:', { user: user.email, newEmail, url });
-        console.log('🔧 DEBUG: This function should send email to NEW address:', newEmail);
         // Send verification email to the NEW email address for email changes
         await sendEmail({
             to: newEmail, // Send to the new email address, not the old one
@@ -152,11 +150,8 @@ export const authOptions: BetterAuthOptions = {
       // only send the email if it's not a change email request
       // An email change is known by where its link returns to, which Profile sets to the profile page.
       // Read it as a parameter: better-auth 1.7 encodes it, so the plain path isn't in the url's text.
-      console.log('🔍 DEBUG: request.url =', request?.url);
-      console.log('🔍 DEBUG: routeStrings.profile =', routeStrings.profile);
       const callbackURL = request && new URL(request.url).searchParams.get('callbackURL')
       const isEmailChange = callbackURL?.includes(routeStrings.profile)
-      console.log('🔍 DEBUG: isEmailChange =', isEmailChange);
       if (!isEmailChange) {
         console.log('📧 sendVerificationEmail: sending signup verification email to', user.email);
 

@@ -104,18 +104,19 @@ describe('transaction queries', () => {
     expect(getTransactions).toHaveBeenCalledTimes(1)
   })
 
-  it('refreshes wallet truth before the ledger and reports both fetching phases', async () => {
+  it('refreshes wallet truth before the ledger, which stays on screen throughout', async () => {
     vi.mocked(useSession).mockReturnValue({
       data: { user: { id: 'user-1' } },
     } as any)
     vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(0)
     const refreshedWallet = deferred<{ credits: number; welcomeClaimed: boolean }>()
     const refreshedLedger = deferred<WalletTransaction[]>()
+    const olderTransaction = { ...transaction, id: 'transaction-0' }
     vi.mocked(getWalletStatus)
       .mockResolvedValueOnce({ credits: 10, welcomeClaimed: false })
       .mockReturnValueOnce(refreshedWallet.promise as ReturnType<typeof getWalletStatus>)
     vi.mocked(getTransactions)
-      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([olderTransaction])
       .mockReturnValueOnce(refreshedLedger.promise as ReturnType<typeof getTransactions>)
     const queryClient = createQueryClient()
     const { result } = renderHook(() => ({
@@ -127,7 +128,7 @@ describe('transaction queries', () => {
 
     await waitFor(() => {
       expect(result.current.wallet.credits).toBe(10)
-      expect(result.current.ledger.transactions).toEqual([])
+      expect(result.current.ledger.transactions).toEqual([olderTransaction])
     })
 
     let refreshPromise!: Promise<void>
@@ -141,6 +142,8 @@ describe('transaction queries', () => {
     })
     expect(getTransactions).toHaveBeenCalledTimes(1)
     expect(result.current.ledger.isFetching).toBe(false)
+    expect(result.current.ledger.isPending).toBe(false)
+    expect(result.current.ledger.transactions).toEqual([olderTransaction])
 
     act(() => {
       refreshedWallet.resolve({ credits: 20, welcomeClaimed: true })
@@ -151,9 +154,11 @@ describe('transaction queries', () => {
       expect(result.current.wallet.isFetching).toBe(false)
       expect(result.current.ledger.isFetching).toBe(true)
     })
+    expect(result.current.ledger.isPending).toBe(false)
+    expect(result.current.ledger.transactions).toEqual([olderTransaction])
 
     act(() => {
-      refreshedLedger.resolve([transaction])
+      refreshedLedger.resolve([transaction, olderTransaction])
     })
     await act(async () => {
       await refreshPromise
@@ -161,7 +166,7 @@ describe('transaction queries', () => {
 
     await waitFor(() => {
       expect(result.current.wallet.credits).toBe(20)
-      expect(result.current.ledger.transactions).toEqual([transaction])
+      expect(result.current.ledger.transactions).toEqual([transaction, olderTransaction])
       expect(result.current.wallet.isFetching).toBe(false)
       expect(result.current.ledger.isFetching).toBe(false)
     })

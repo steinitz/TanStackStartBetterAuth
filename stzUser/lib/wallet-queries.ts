@@ -206,8 +206,10 @@ export function useTransactions() {
 
   return {
     ...query,
-    transactions: isWalletReady ? query.data : undefined,
-    isPending: walletRefreshQuery.isPending || walletRefreshQuery.isFetching || query.isPending,
+    // Pending only while there is no ledger to show. A refresh keeps the one on screen until the new
+    // one arrives. Without the wallet the ledger is never asked for, so that error ends the wait.
+    transactions: query.data,
+    isPending: query.isPending && !walletRefreshQuery.isError,
     isError: walletRefreshQuery.isError || query.isError,
     error: walletRefreshQuery.error ?? query.error,
   }

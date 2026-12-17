@@ -180,6 +180,8 @@ describe('wallet queries', () => {
     })
 
     await waitFor(() => expect(result.current.isError).toBe(true))
+    // Pending would show "Loading transactions..." for good, in place of the error.
+    expect(result.current.isPending).toBe(false)
     expect(result.current.transactions).toBeUndefined()
     expect(getTransactions).not.toHaveBeenCalled()
   })

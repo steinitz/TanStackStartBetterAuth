@@ -271,29 +271,16 @@ export function UserBlock({ lowCreditsWarning }: UserBlockProps = {}) {
   // not a header version and a menu version drifting apart.
   const signedInBlock = (
           <>
-            {/* Email and credits were a pair in the header — two readouts sitting apart
-                from the links. In a menu that grouping has no meaning, and it cost width:
-                the panel is as wide as its widest line, and this line was the widest. */}
-            <div style={{
-              display: 'flex',
-              flexDirection: blockDirection,
-              alignItems: blockDirection === 'column' ? 'flex-start' : 'center',
-              gap: '0.75rem',
+            {/* Credits lead, so a new player's first line is the Free Credits invitation. The
+                email closes the list, under Sign Out, where it reads as "signed in as". At the
+                top it belongs inside an identity block like Chrome's, with an avatar and a name;
+                a bare address there only shouted over the credits — Steve, 2026-12-19. Email
+                and credits were once a pair, from the header's open layout; in a menu that
+                grouping meant nothing. */}
+            <WalletWidget warn={isRunningLow} style={{
+              whiteSpace: 'nowrap',
               marginRight: rowSpacing,
-              fontSize: '0.9rem',
-            }}>
-              <p style={{
-                fontWeight: '200',
-                margin: 0,
-                opacity: 0.8
-              }}
-              >
-                {session.user.email}
-              </p>
-              <WalletWidget warn={isRunningLow} style={{
-                whiteSpace: 'nowrap',
-              }} />
-            </div>
+            }} />
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <Link
                 style={{ ...navLinkStyle, marginRight: rowSpacing }}
@@ -308,12 +295,17 @@ export function UserBlock({ lowCreditsWarning }: UserBlockProps = {}) {
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <Link
                 onClick={handleSignOut}
-                style={navLinkStyle}
+                style={{ ...navLinkStyle, marginRight: rowSpacing }}
                 to={routeStrings.signin}
               >
                 Sign Out
               </Link>
             </div>
+            {/* The page's own weight and text color. A thin, faded email read as gray — Steve,
+                2026-12-19. */}
+            <p style={{ margin: 0 }}>
+              {session.user.email}
+            </p>
           </>
   )
 

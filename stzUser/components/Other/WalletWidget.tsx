@@ -7,8 +7,12 @@ import { useWallet } from '~stzUser/lib/wallet-queries'
 // them to the friendly payment page". See planning doc pd-c8r2wn.
 export const FREE_CREDITS = 'Free Credits'
 
-// warn: the user is running low, so the readout wears the warning orange. See UserBlock's
-// lowCreditsWarning, which decides it.
+// warn: the user is running low, so the readout wears the warning orange, its border too, so the
+// warning reads as one thing. See UserBlock's lowCreditsWarning, which decides it.
+//
+// Otherwise the border is the link blue at 2px, as mvp.css draws its own buttons. The faint
+// one before it barely showed, so the eye aligned the text instead of the box, and the text
+// looked indented against Profile and Sign Out — Steve, 2026-12-19.
 export function WalletWidget({ style = {}, warn = false }: { style?: CSSProperties; warn?: boolean }) {
   const { wallet } = useWallet()
   const navigate = useNavigate()
@@ -21,9 +25,8 @@ export function WalletWidget({ style = {}, warn = false }: { style?: CSSProperti
       onClick={() => navigate({ to: '/auth/credits' })}
       style={{
         padding: '0.2rem 0.6rem',
-        border: '1px solid var(--color-bg-secondary)',
+        border: `2px solid ${warn ? 'var(--color-warning)' : 'var(--color-link)'}`,
         borderRadius: 'var(--border-radius)',
-        fontSize: '0.85rem',
         cursor: 'pointer',
         display: 'inline-flex',
         alignItems: 'center',
@@ -31,7 +34,6 @@ export function WalletWidget({ style = {}, warn = false }: { style?: CSSProperti
         ...style
       }}
     >
-      <i className="fa-solid fa-wallet" style={{ marginRight: '0.5rem', opacity: 0.7 }}></i>
       {wallet.welcomeClaimed ? `${wallet.credits} Credits` : FREE_CREDITS}
     </span>
   )

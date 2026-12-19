@@ -1,21 +1,26 @@
 import { test, expect } from '@playwright/test';
 import { createAuthenticatedUser } from './utils/testAuthUtils';
 import { readE2eEnvFromProcess } from './config/e2e-env';
-import { expectWalletCredits, openAccountMenu, readWalletCredits, walletBadge } from './utils/accountMenu';
+import { expectWalletCredits, openAccountMenu, walletBadge } from './utils/accountMenu';
 import { creditsSelectors, creditsStrings } from '~stzUser/components/RouteComponents/Credits';
+import { FREE_CREDITS } from '~stzUser/components/Other/WalletWidget';
+import { db } from '~stzUser/lib/database';
 
 const e2eEnv = readE2eEnvFromProcess();
 
 test.describe('Credits Flow', () => {
   test('should allow claiming welcome grant and show the active purchase path', async ({ page }) => {
     // 1. Create a verified user and inject session — no signup UI, no Mailpit
-    const { email: uniqueEmail } = await createAuthenticatedUser(page, { name: 'Credits Tester' });
+    const { email: uniqueEmail, userId } = await createAuthenticatedUser(page, { name: 'Credits Tester' });
     await page.goto('/');
 
     // 2. Open the account menu and click the Wallet Widget inside it
     // Opening also waits for the session to hydrate — the email is the panel's own content
     await openAccountMenu(page);
     await expect(page.locator('p', { hasText: uniqueEmail })).toBeVisible({ timeout: 15000 });
+
+    // Unclaimed, the readout invites rather than counts.
+    await expect(walletBadge(page)).toHaveText(FREE_CREDITS);
 
     // Picking an item dismisses the panel, so nothing is left covering the page it opens.
     await walletBadge(page).click();
@@ -26,9 +31,9 @@ test.describe('Credits Flow', () => {
 
     // The pages on the way may already have spent credits, in an app whose price table charges for
     // something they do, so the grant is found in the ledger and the balance is read here rather
-    // than assumed.
+    // than assumed. Read where it lives: until the claim, the menu shows no number.
     await expect(page.getByText('Daily credit grant')).toBeVisible();
-    const before = await readWalletCredits(page);
+    const { credits: before } = await db.selectFrom('user').select('credits').where('id', '=', userId).executeTakeFirstOrThrow();
 
     // 4. Claim Welcome Grant
     const claimButton = page.getByRole('button', { name: creditsSelectors.claimWelcomeGrantButton });
@@ -68,10 +73,5 @@ test.describe('Credits Flow', () => {
       await page.getByRole('button', { name: 'Got it' }).click();
       await expect(page.locator('h2', { hasText: 'Bank Transfer Instructions' })).not.toBeVisible();
     }
-  });
-
-  test('should navigate from Credits Required dialog to credits page', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('span', { hasText: /Credits/ })).toBeDefined();
   });
 });

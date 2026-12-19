@@ -12,7 +12,7 @@ test.describe('Wallet Visibility and Reactivity', () => {
     const {
       email: uniqueEmail,
       userId,
-    } = await createAuthenticatedUser(page, { role: 'admin' })
+    } = await createAuthenticatedUser(page, { role: 'admin', welcomeClaimed: true })
     await page.goto('/')
 
     // The email and the balance live inside the account menu, not the header. Opening it

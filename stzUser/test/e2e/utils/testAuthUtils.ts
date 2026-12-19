@@ -1,4 +1,5 @@
 import { auth } from '~stzUser/lib/auth'
+import { db } from '~stzUser/lib/database'
 import type { Page } from '@playwright/test'
 import type { TestCookie } from 'better-auth/plugins'
 import { testConstants } from '~stzUser/test/constants'
@@ -11,6 +12,11 @@ interface UserOverrides {
   name?: string
   role?: string
   password?: string
+  /**
+   * The welcome grant marked claimed, though never granted, so the account menu shows the balance as
+   * a number rather than "Free Credits". For a spec that reads the balance there.
+   */
+  welcomeClaimed?: boolean
 }
 
 /**
@@ -47,6 +53,10 @@ export async function createUserWithCredentials(
   })
 
   const savedUser = await t.saveUser(user)
+
+  if (overrides?.welcomeClaimed) {
+    await db.updateTable('user').set({ welcome_claimed: 1 }).where('id', '=', savedUser.id).execute()
+  }
 
   // If password provided, hash it and create the credential account entry.
   // This mirrors what auth.api.signUpEmail() does internally via

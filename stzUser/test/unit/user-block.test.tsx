@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, waitFor } from '@testing-library/react'
 import React from 'react'
 import { UserBlock, signOutTimeoutMs, signedOutMenuName } from '../../components/Other/userBlock'
+import { FREE_CREDITS } from '../../components/Other/WalletWidget'
 
 const { navigate } = vi.hoisted(() => ({
   navigate: vi.fn(),
@@ -57,7 +58,7 @@ describe('UserBlock & WalletWidget', () => {
     } as any)
 
     vi.mocked(useWallet).mockReturnValue({
-      wallet: { credits: 50, welcomeClaimed: false },
+      wallet: { credits: 50, welcomeClaimed: true },
     } as any)
 
     const { getByText } = render(<UserBlock />)
@@ -65,6 +66,20 @@ describe('UserBlock & WalletWidget', () => {
     expect(getByText('test@example.com')).toBeDefined()
 
     expect(getByText(/50 Credits/i)).toBeDefined()
+  })
+
+  it('invites a user who has not claimed the welcome grant, in place of the number', () => {
+    vi.mocked(useSession).mockReturnValue({
+      data: { user: { id: 'user-1', email: 'test@example.com' } }
+    } as any)
+    vi.mocked(useWallet).mockReturnValue({
+      wallet: { credits: 50, welcomeClaimed: false },
+    } as any)
+
+    const { getByText, queryByText } = render(<UserBlock />)
+
+    expect(getByText(FREE_CREDITS)).toBeDefined()
+    expect(queryByText(/50/)).toBeNull()
   })
 
   // The app's warning before the user runs out: the trigger she always sees, and the readout inside.
